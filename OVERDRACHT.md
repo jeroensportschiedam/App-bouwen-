@@ -1,3 +1,7 @@
+> **Bijgewerkt:** op dit prototype is een volledig ledenbeheersysteem gebouwd (login, abonnementen, facturen,
+> rooster, ledenapp). Zie `backend/README.md`. Punten 4, 9 en 10 van sectie 3 en de hele sectie 4 zijn daarmee
+> achterhaald; onderstaande tekst beschrijft alleen het oorspronkelijke prototype.
+
 # Overdracht — Creditpool-engine prototype
 
 Dit is een testprototype van het boekingssysteem uit `requirements-jeroensport-apps.md`,

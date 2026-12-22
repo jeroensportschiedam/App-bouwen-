@@ -31,3 +31,7 @@ class LateCancellationError(CreditPoolError):
 
 class AlreadyCancelledError(CreditPoolError):
     """Boeking is al geannuleerd of afgerond."""
+
+
+class RuleError(CreditPoolError):
+    """Overige regel van het ledenbeheer overtreden; de tekst is bedoeld voor de gebruiker."""

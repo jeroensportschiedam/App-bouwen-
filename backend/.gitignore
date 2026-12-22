@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 creditpool.db
 .pytest_cache/
+*.db

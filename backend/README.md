@@ -1,3 +1,62 @@
+# Ledenbeheer
+
+Ledenbeheersysteem voor sportstudio's en personal trainers, gebouwd op de creditpool-engine.
+Drie ingangen: `/beheer` (medewerkers), `/app` (leden, werkt op de telefoon) en `/widget` (rooster en
+proeflessen op je eigen website).
+
+## Starten
+
+```bash
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# Uitproberen met voorbeeldgegevens (aparte database)
+export DATABASE_URL=sqlite:///./demo.db
+python scripts/setup.py --demo
+uvicorn app.server:app            # open http://localhost:8000
+
+# Echt gebruik: DATABASE_URL weglaten en je eigen account aanmaken
+python scripts/setup.py
+```
+
+Zet de demodatabase nooit online: de wachtwoorden zijn openbaar. Draai met één worker; de beveiliging
+tegen dubbele boekingen en dubbele factuurnummers werkt binnen één proces.
+
+## Instellingen (omgevingsvariabelen)
+
+| Variabele | Waarvoor |
+|---|---|
+| `PUBLIC_URL` | Webadres, bijv. `https://leden.jouwstudio.nl`. Nodig voor uitnodigingen, Mollie en veilige cookies |
+| `DATABASE_URL` | Standaard `sqlite:///./creditpool.db`. Maak hier dagelijks een back-up van |
+| `MOLLIE_API_KEY` | Zet online betalen en automatische incasso aan. Begin met een `test_`-sleutel |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | E-mail versturen (STARTTLS, standaard poort 587) |
+
+## Belangrijke regels
+
+- Elke 5 minuten: facturen en credits voor nieuwe periodes, hervatten na pauze, rooster 8 weken vooruit,
+  incasso's, herinneringen en e-mail.
+- De eerste online betaling van een abonnement legt de incassomachtiging vast; latere facturen worden
+  automatisch geïncasseerd. Een mislukte incasso herhaal je zelf via Financiën.
+- Een bestelling in de app wordt pas geleverd na betaling; een verkoop door de studio direct.
+- Een onbeperkt abonnement gaat vóór losse credits. Credits van een gepauzeerd abonnement zijn geblokkeerd.
+- Leden melden zich af tot 12 uur (club) of 24 uur (PT) vooraf en krijgen een credit van 7 of 14 dagen terug,
+  ook als het oorspronkelijke credit langer geldig was. Annuleert de studio, dan blijft de oude geldigheid
+  staan, met minimaal 14 dagen.
+- De wachtlijst schuift automatisch door, behalve binnen de afmeldtermijn: dan krijgt iedereen bericht.
+- Trainers zien geen facturen, omzet of instellingen.
+
+## Code
+
+- `app/services.py`: regels van het ledenbeheer; `app/engine.py`: creditregels
+- `app/server.py`: API en rechten; `app/auth.py`: inloggen; `app/integrations.py`: Mollie en SMTP
+- `static/leden/`: schermen, zonder buildstap
+- `python -m pytest`: alle tests
+
+`app/main.py` en `static/index.html` zijn het oude testprototype. Dat heeft **geen login**: zet het nooit online.
+
+---
+
 # Creditpool Engine (prototype — Stap 1)
 
 Backend die uitsluitend de businesslogica uit sectie 2 van
