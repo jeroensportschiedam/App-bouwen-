@@ -23,6 +23,9 @@ python scripts/setup.py
 Zet de demodatabase nooit online: de wachtwoorden zijn openbaar. Draai met één worker; de beveiliging
 tegen dubbele boekingen en dubbele factuurnummers werkt binnen één proces.
 
+Losse demo in één HTML-bestand, zonder server: `python demo/build.py demo.html`. Die gebruikt de echte schermen
+met een vereenvoudigde, nagebootste server (`demo/mock.js`).
+
 ## Instellingen (omgevingsvariabelen)
 
 | Variabele | Waarvoor |

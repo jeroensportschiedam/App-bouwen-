@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Ledenbeheer demo</title>
+<meta name="claude:search" content="Werkende demo van een Nederlands ledenbeheersysteem voor sportstudio's. Wissel tussen beheer, ledenapp en websiterooster om leden, abonnementen, lessen, facturen en trainingen uit te proberen met verzonnen gegevens. Ook te vinden als gym management software of boekingssysteem.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*CSS*/
+.demo{position:sticky;top:0;z-index:10;display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:#1c2422;color:#fff}
+.demo div{display:flex;gap:4px}.demo button{border:0;background:none;color:#fff;border-radius:7px;min-height:40px;padding:0 12px;cursor:pointer;font-weight:600}
+.demo button:hover{background:#ffffff22}.demo button[aria-pressed=true]{background:#fff;color:#1c2422}.demo p{margin:0;flex:1;font-size:13px;min-width:180px}
+@media(min-width:821px){.side{top:56px;height:calc(100dvh - 56px)}}@media(max-width:820px){.demo{position:static}.demo p{order:3;flex-basis:100%}.demo button{padding:0 9px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div class="demo"><div role="group" aria-label="Kies een scherm"><button data-view="admin">Beheer</button><button data-view="member">Ledenapp</button><button data-view="widget">Website</button></div>
+<p>Demo met verzonnen leden. Betalingen en berichten zijn nagebootst; alles blijft in deze browser.</p><button id="reset">Opnieuw beginnen</button></div>
+<div id="root"></div>
+<script type="module">
+let current = 'admin', stop = new AbortController()
+const SCREENS = {}, fetch = (...a) => mockFetch(...a)
+const listen = (el, type, fn) => el.addEventListener(type, fn, { signal: stop.signal })
+/*COMMON*/
+/*MOCK*/
+/*VIEWS*/
+async function open(view) {
+  stop.abort(); stop = new AbortController(); current = view
+  document.querySelectorAll('dialog').forEach(d => d.close())
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view))
+  if (location.hash && location.hash !== '#') location.hash = ''
+  put('#root', ''); scrollTo(0, 0); await SCREENS[view]()
+}
+function go(to) {
+  if (to === '#betaald') { toast('Betaling gelukt (nagebootst)'); dispatchEvent(new Event('hashchange')) }
+  else if (to === '#opnieuw') open(current)
+  else { toast('In de demo blijf je ingelogd. Wissel bovenaan van scherm.') }
+}
+function showInvoice(id) {
+  const i = get('invoices', id), c = get('members', i.customer_id), s = db.settings, vat = Math.round(i.total_cents * i.vat_rate / (100 + i.vat_rate))
+  dialog(h`<h2>${i.credit_for_id ? 'Creditfactuur' : 'Factuur'} ${i.number}</h2><p>${s.studio_name}<br>${s.address}</p><p>Aan: ${c.name}, ${c.city}<br>Datum: ${date(i.invoice_date)}</p>
+    <table><tr><td>${i.description}</td><td class="num">${euro(i.total_cents - vat)}</td></tr><tr><td>Btw ${i.vat_rate}%</td><td class="num">${euro(vat)}</td></tr><tr><th>Totaal</th><th class="num">${euro(i.total_cents)}</th></tr></table><div class="actions"><button class="btn main" data-close>Sluiten</button></div>`)
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="/"]'); if (!a) return
+  e.preventDefault(); const to = a.getAttribute('href')
+  if (to.startsWith('/factuur/')) showInvoice(to.split('/')[2]); else if (to === '/login') open('member'); else toast('Downloaden kan niet in de demo, wel in het echte systeem.')
+})
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => open(b.dataset.view))
+document.querySelector('#reset').onclick = async () => { if (await confirmBox('Opnieuw beginnen', 'Al je wijzigingen in de demo verdwijnen.', 'Opnieuw beginnen')) { seed(); persist(); open(current) } }
+try { db = JSON.parse(localStorage.getItem(KEY)) } catch { /* begin met nieuwe gegevens */ }
+if (db) daily(); else seed()
+persist()
+open('admin')
+</script></body></html>
